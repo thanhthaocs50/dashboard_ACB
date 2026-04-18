@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600">
+<title>ACB — Lead Intelligence Dashboard 2025 · 300 KH</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --acb-navy: #003087;
+  --acb-blue: #0057b8;
+  --acb-sky:  #00aeef;
+  --acb-gold: #f0a500;
+  --loan:  #2563eb;
+  --card:  #db2777;
+  --dep:   #059669;
+  --cancel:#d97706;
+  --sql:   #065f46;
+  --mql:   #92400e;
+  --bg:    #f0f3f8;
+  --surface: #ffffff;
+  --surface2: #f7f9fc;
+  --border: #e2e8f0;
+  --text1: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,48,135,.08), 0 4px 16px rgba(0,48,135,.06);
+  --shadow-lg: 0 4px 24px rgba(0,48,135,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text1);width:1600px;min-height:900px;overflow-x:hidden}
+
+/* ── HEADER ── */
+.header{
+  width:1600px;height:58px;
+  background:linear-gradient(90deg,var(--acb-navy) 0%,var(--acb-blue) 60%,#0070cc 100%);
+  display:flex;align-items:center;padding:0 24px;gap:20px;position:relative;
+  box-shadow:0 2px 12px rgba(0,48,135,.3);
+}
+.logo-box{width:38px;height:38px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.logo-text{font-size:13px;font-weight:800;color:var(--acb-navy);letter-spacing:-.5px}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:var(--acb-sky);display:inline-block;margin-left:1px;vertical-align:middle}
+.header-divider{width:1px;height:28px;background:rgba(255,255,255,.2)}
+.header-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px}
+.header-sub{font-size:11px;color:rgba(255,255,255,.55);margin-left:6px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.header-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:600;padding:4px 12px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.header-date{font-size:11px;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace}
+
+/* ── TABS ── */
+.tabs{width:1600px;height:44px;background:var(--acb-navy);display:flex;align-items:flex-end;padding:0 24px;gap:2px}
+.tab-btn{padding:8px 22px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,.55);border-radius:8px 8px 0 0;transition:.2s;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab-btn.active{background:#f0f3f8;color:var(--acb-navy);box-shadow:0 -2px 0 var(--acb-sky) inset}
+.tab-icon{font-size:13px}
+.tab-num{font-size:9px;font-weight:700;background:rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:1px 5px;border-radius:10px}
+.tab-btn.active .tab-num{background:var(--acb-sky);color:#fff}
+
+/* ── CONTENT ── */
+.page{display:none;width:1600px;min-height:798px;padding:16px;background:var(--bg)}
+.page.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px}
+.card-badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kpi-color,var(--acb-sky))}
+.kpi-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px}
+.kpi-val{font-size:24px;font-weight:800;color:var(--text1);line-height:1.1;margin:4px 0 2px}
+.kpi-sub{font-size:10px;color:var(--text3)}
+.kpi-delta{font-size:10px;font-weight:700;margin-top:4px}
+.up{color:#10b981}.dn{color:#ef4444}
+
+/* ── PROFILE CARDS ── */
+.profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.profile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.profile-top{padding:14px;border-bottom:1px solid var(--border)}
+.profile-icon-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.picon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.pname{font-size:14px;font-weight:800;color:var(--text1)}
+.ptag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:3px}
+.pstat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f1f5f9}
+.pstat:last-child{border-bottom:none}
+.pstat-label{font-size:11px;color:var(--text3)}
+.pstat-val{font-size:12px;font-weight:700;color:var(--text1)}
+.profile-body{padding:12px 14px}
+.insight-box{font-size:10px;line-height:1.6;color:var(--text2);background:var(--surface2);border-radius:8px;padding:8px 10px;border-left:3px solid}
+
+/* ── GENDER PILL ── */
+.gender-bar{height:8px;border-radius:4px;overflow:hidden;display:flex;margin-top:4px}
+.gender-m{background:var(--acb-blue)}
+.gender-f{background:#e879f9}
+
+/* ── MINI TABLE ── */
+.mini-table{width:100%;border-collapse:collapse;font-size:11px}
+.mini-table th{background:#f1f5f9;color:var(--text2);font-weight:700;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--border)}
+.mini-table td{padding:7px 10px;border-bottom:1px solid #f8fafc;color:var(--text1)}
+.mini-table tr:hover td{background:#f8faff}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;gap:4px}
+.b-sql{background:#d1fae5;color:#065f46}
+.b-mql{background:#fef3c7;color:#92400e}
+.b-bo{background:#f1f5f9;color:#64748b}
+.b-loan{background:#dbeafe;color:#1e40af}
+.b-card{background:#fce7f3;color:#9d174d}
+.b-dep{background:#d1fae5;color:#065f46}
+.b-cancel{background:#fef3c7;color:#92400e}
+
+/* ── HEATMAP ── */
+.hm-table{width:100%;border-collapse:separate;border-spacing:2px;font-size:10px}
+.hm-table th{padding:5px 8px;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);text-align:center}
+.hm-table th:first-child{text-align:left}
+.hm-table td{padding:6px 10px;text-align:center;border-radius:6px;font-weight:700;font-size:11px;transition:.15s;cursor:default}
+.hm-table td:first-child{text-align:left;font-weight:500;font-size:11px;color:var(--text2);background:transparent !important;padding-left:4px}
+.hm-table td:hover:not(:first-child){transform:scale(1.08);z-index:2;position:relative}
+
+/* ── FUNNEL ── */
+.funnel-item{display:flex;align-items:center;gap:10px;margin:5px 0}
+.funnel-bar-wrap{flex:1;height:32px;background:#f1f5f9;border-radius:6px;overflow:hidden}
+.funnel-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;color:#fff;transition:.3s}
+.funnel-label{font-size:11px;color:var(--text2);width:140px;flex-shrink:0}
+.funnel-count{font-size:11px;font-weight:700;width:60px;text-align:right;flex-shrink:0}
+
+/* ── INSIGHT STRIP ── */
+.insight-strip{background:linear-gradient(90deg,rgba(0,48,135,.04),rgba(0,87,184,.04));border:1px solid rgba(0,48,135,.1);border-radius:8px;padding:8px 14px;font-size:11px;color:var(--text2);line-height:1.6;display:flex;align-items:flex-start;gap:8px}
+.insight-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* ── PROGRESS BAR ── */
+.prog-row{display:flex;align-items:center;gap:10px;margin:5px 0}
+.prog-label{font-size:11px;color:var(--text2);width:100px;flex-shrink:0}
+.prog-wrap{flex:1;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px}
+.prog-val{font-size:11px;font-weight:700;width:45px;text-align:right;flex-shrink:0}
+
+/* ── WATERMARK ── */
+.watermark{position:fixed;bottom:20px;right:24px;font-size:10px;color:rgba(0,48,135,.2);font-family:'JetBrains Mono',monospace;font-weight:600;pointer-events:none;letter-spacing:.5px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo-box"><span class="logo-text">ACB<span class="logo-dot"></span></span></div>
+    <div>
+      <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.3px">Ngân hàng TMCP Á Châu</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.5)">Asia Commercial Bank</div>
+    </div>
+  </div>
+  <div class="header-divider"></div>
+  <div>
+    <div class="header-title">Lead Intelligence Dashboard</div>
+    <span class="header-sub">Phân tích 300 Khách Hàng · Mô hình Chấm điểm & Gán nhãn</span>
+  </div>
+  <div class="header-right">
+    <span class="header-badge">Live 2025</span>
+    <span class="header-date">10/04/2026 · 08:30</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" style="position:relative">
+  <button class="tab-btn active" onclick="switchTab(0,this)">
+    <span class="tab-icon">⊞</span> Tổng quan <span class="tab-num">T1</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab(1,this)">
+    <span class="tab-icon">◉</span> Chân dung KH <span class="tab-num">T2</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab(2,this)">
+    <span class="tab-icon">⬆</span> SQL / MQL <span class="tab-num">T3</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab(3,this)">
+    <span class="tab-icon">≡</span> So sánh Sản phẩm <span class="tab-num">T4</span>
+  </button>
+  <!-- FILTER BUTTON — chỉ hiện ở T1 và T4 -->
+  <div id="filterWrap" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding-bottom:6px">
+    <span style="font-size:10px;color:rgba(255,255,255,.55);font-weight:600;letter-spacing:.4px">NGUỒN DỮ LIỆU:</span>
+    <button id="btnFilter3000" class="filter-btn filter-active" onclick="setFilter('3000')">3,000 KH</button>
+    <button id="btnFilter300"  class="filter-btn"                onclick="setFilter('300')">300 KH</button>
+  </div>
+</div>
+<style>
+.filter-btn{padding:5px 14px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:rgba(255,255,255,.65);border-radius:20px;transition:.2s;letter-spacing:.3px;font-family:'Be Vietnam Pro',sans-serif}
+.filter-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+.filter-btn.filter-active{background:#fff;color:var(--acb-navy);border-color:#fff}
+</style>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TRANG 1 — TỔNG QUAN
+══════════════════════════════════════════════════════ -->
+<div class="page active" id="tab0">
+
+  <!-- KPI ROW: 5 chỉ số chính + 3 hỗ trợ -->
+  <div class="kpi-grid">
+    <!-- KPI 1: Tổng KH -->
+    <div class="kpi" style="--kpi-color:#003087;background:linear-gradient(135deg,#003087,#0057b8);border:none">
+      <div class="kpi-label" style="color:rgba(255,255,255,.6)">Tổng KH phân tích</div>
+      <div class="kpi-val" id="kpi-total" style="color:#fff;font-size:28px">3,000</div>
+      <div class="kpi-sub" style="color:rgba(255,255,255,.5)">Đã chấm điểm & gán nhãn</div>
+    </div>
+    <!-- KPI 2: LOAN -->
+    <div class="kpi" style="--kpi-color:#2563eb">
+      <div class="kpi-label">LOAN</div>
+      <div class="kpi-val" id="kpi-loan" style="color:var(--loan)">681</div>
+      <div class="kpi-sub" id="kpi-loan-pct">22.7% tổng KH</div>
+      <div class="kpi-delta up">↑ Score TB: 88.4đ</div>
+    </div>
+    <!-- KPI 3: CARD -->
+    <div class="kpi" style="--kpi-color:#db2777">
+      <div class="kpi-label">CARD</div>
+      <div class="kpi-val" id="kpi-card" style="color:var(--card)">747</div>
+      <div class="kpi-sub" id="kpi-card-pct">24.9% tổng KH</div>
+      <div class="kpi-delta up">↑ Nhóm đông nhất</div>
+    </div>
+    <!-- KPI 4: DEPOSIT -->
+    <div class="kpi" style="--kpi-color:#059669">
+      <div class="kpi-label">DEPOSIT</div>
+      <div class="kpi-val" id="kpi-dep" style="color:var(--dep)">522</div>
+      <div class="kpi-sub" id="kpi-dep-pct">17.4% tổng KH</div>
+      <div class="kpi-delta up">↑ DTI thấp nhất</div>
+    </div>
+    <!-- KPI 5: CANCEL -->
+    <div class="kpi" style="--kpi-color:#d97706">
+      <div class="kpi-label">CANCEL</div>
+      <div class="kpi-val" id="kpi-cancel" style="color:var(--cancel)">1050</div>
+      <div class="kpi-sub" id="kpi-cancel-pct">35.0% tổng KH</div>
+      <div class="kpi-delta dn">↓ CIC 3-5: 54.1%</div>
+    </div>
+    <!-- KPI 6: Tỷ lệ tiềm năng -->
+    <div class="kpi" style="--kpi-color:#10b981;background:#f0fdf4;border-color:#a7f3d0">
+      <div class="kpi-label" style="color:#065f46">Tỷ lệ tiềm năng</div>
+      <div class="kpi-val" style="color:#065f46">55.7%</div>
+      <div class="kpi-sub" style="color:#059669">167 KH (LOAN+CARD+DEP)</div>
+      <div class="kpi-delta up">CIC100% nhóm 1-2</div>
+    </div>
+    <!-- KPI 7: Score TB tiềm năng -->
+    <div class="kpi" style="--kpi-color:#f59e0b;background:#fffbeb;border-color:#fcd34d">
+      <div class="kpi-label" style="color:#92400e">Score TB tiềm năng</div>
+      <div class="kpi-val" style="color:#b45309">86.2đ</div>
+      <div class="kpi-sub" style="color:#d97706">LOAN+CARD+DEPOSIT</div>
+      <div class="kpi-delta up">Cao nhất: LOAN 88.4đ</div>
+    </div>
+    <!-- KPI 8: SQL -->
+    <div class="kpi" style="--kpi-color:#06b6d4;background:#f0fdfe;border-color:#a5f3fc">
+      <div class="kpi-label" style="color:#0e7490">SQL (≥70đ)</div>
+      <div class="kpi-val" style="color:#0891b2">155</div>
+      <div class="kpi-sub" style="color:#0891b2">51.7% · Score TB: 87.4đ</div>
+      <div class="kpi-delta up">CARD:66 · LOAN:58 · DEP:26</div>
+    </div>
+  </div>
+
+  <!-- MAIN ROW -->
+  <div style="display:grid;grid-template-columns:320px 1fr 360px;gap:12px;margin-bottom:12px">
+
+    <!-- DONUT -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-header">
+        <span class="card-title">Phân bố sản phẩm</span>
+        <span class="card-badge" style="background:#eff6ff;color:#2563eb">300 KH</span>
+      </div>
+      <div style="position:relative;height:180px"><canvas id="donut1"></canvas></div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:2px;background:#2563eb;display:inline-block"></span>LOAN</span>
+          <span><b id="donut-loan-n" style="color:#2563eb">681</b> <span id="donut-loan-pct" style="color:var(--text3)">(22.7%)</span> <span class="badge b-loan" style="font-size:9px">Score TB 88.4</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:2px;background:#db2777;display:inline-block"></span>CARD</span>
+          <span><b id="donut-card-n" style="color:#db2777">747</b> <span id="donut-card-pct" style="color:var(--text3)">(24.9%)</span> <span class="badge b-card" style="font-size:9px">Score TB 83.8</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:2px;background:#059669;display:inline-block"></span>DEPOSIT</span>
+          <span><b id="donut-dep-n" style="color:#059669">522</b> <span id="donut-dep-pct" style="color:var(--text3)">(17.4%)</span> <span class="badge b-dep" style="font-size:9px">Score TB 83.5</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:2px;background:#d97706;display:inline-block"></span>CANCEL</span>
+          <span><b id="donut-cancel-n" style="color:#d97706">1050</b> <span id="donut-cancel-pct" style="color:var(--text3)">(35.0%)</span> <span class="badge b-cancel" style="font-size:9px">Score TB 23.2</span></span>
+        </div>
+      </div>
+      <div class="insight-strip" style="margin-top:10px">
+        <span class="insight-icon">💡</span>
+        <span>44.3% KH bị CANCEL — chủ yếu do CIC nhóm 3-5 (54.1%) và DTI > 60%. Ba nhóm tiềm năng có score TB ≥ 83đ.</span>
+      </div>
+    </div>
+
+    <!-- HEATMAP Nghề × SP -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Heatmap Nghề nghiệp × Sản phẩm</span>
+        <span class="card-badge" style="background:#f0fdf4;color:#065f46">300 KH thực tế</span>
+      </div>
+      <div id="hmWrap" style="overflow-x:auto"></div>
+      <div class="insight-strip" style="margin-top:10px">
+        <span class="insight-icon">🔥</span>
+        <span><b>NVVP → CARD (31 KH)</b> và <b>Kinh doanh / Công chức → LOAN</b> là cặp mạnh nhất. NVVP có CANCEL cao nhất (40 KH) — cần lọc kỹ CIC & DTI trước khi tiếp cận.</span>
+      </div>
+    </div>
+
+    <!-- Lead phân bố / Nhóm điểm -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-header">
+        <span class="card-title">Phân bố Loại Lead theo Sản phẩm</span>
+        <span class="card-badge" style="background:#eff6ff;color:#2563eb">SQL / MQL / Bỏ qua</span>
+      </div>
+      <div style="position:relative;height:170px"><canvas id="leadByProd"></canvas></div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Tỷ lệ SQL trong từng nhóm tiềm năng</div>
+        <div class="prog-row">
+          <span class="prog-label">LOAN</span>
+          <div class="prog-wrap"><div class="prog-fill" style="width:98%;background:#2563eb"></div></div>
+          <span class="prog-val" style="color:#2563eb">98.3%</span>
+        </div>
+        <div class="prog-row">
+          <span class="prog-label">CARD</span>
+          <div class="prog-wrap"><div class="prog-fill" style="width:85%;background:#db2777"></div></div>
+          <span class="prog-val" style="color:#db2777">84.6%</span>
+        </div>
+        <div class="prog-row">
+          <span class="prog-label">DEPOSIT</span>
+          <div class="prog-wrap"><div class="prog-fill" style="width:87%;background:#059669"></div></div>
+          <span class="prog-val" style="color:#059669">86.7%</span>
+        </div>
+        <div class="prog-row">
+          <span class="prog-label">CANCEL</span>
+          <div class="prog-wrap"><div class="prog-fill" style="width:4%;background:#d97706"></div></div>
+          <span class="prog-val" style="color:#d97706">3.8%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+    <!-- CIC breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Cấu trúc CIC theo sản phẩm</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">300 KH thực tế</span>
+      </div>
+      <div style="position:relative;height:140px"><canvas id="cicStack"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">⚠️</span>
+        <span>LOAN: 91.5% CIC nhóm 1 — tốt nhất. CANCEL: 54.1% CIC nhóm 3-5 → vi phạm TT11/2021. DEPOSIT & CARD: 100% CIC nhóm 1-2.</span>
+      </div>
+    </div>
+    <!-- DTI comparison -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">DTI trung bình theo sản phẩm</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">300 KH thực tế</span>
+      </div>
+      <div style="position:relative;height:140px"><canvas id="dtiChart"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">📊</span>
+        <span>DEPOSIT an toàn nhất (DTI 8.4%). LOAN dưới ngưỡng rủi ro (32.5%). CANCEL vượt mức 67.4% — không đủ điều kiện bất kỳ SP nào.</span>
+      </div>
+    </div>
+    <!-- Nhóm điểm -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Phân nhóm điểm Scoring</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">300 KH</span>
+      </div>
+      <div style="position:relative;height:140px"><canvas id="scoreGroupChart"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">🎯</span>
+        <span>130 KH điểm Cao (≥81đ) — đây là nhóm SQL ưu tiên gọi ngay. 87 KH điểm Thấp (&lt;40đ) đều là CANCEL, nên loại khỏi danh sách gọi.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TRANG 2 — CHÂN DUNG KH
+══════════════════════════════════════════════════════ -->
+<div class="page" id="tab1">
+  <!-- 4 PROFILE CARDS -->
+  <div class="profile-grid">
+
+    <!-- LOAN -->
+    <div class="profile">
+      <div class="profile-top" style="border-top:4px solid #2563eb">
+        <div class="profile-icon-row">
+          <div class="picon" style="background:#2563eb">VV</div>
+          <div>
+            <div class="pname">Vay vốn · LOAN</div>
+            <span class="ptag" style="background:#dbeafe;color:#1e40af">n = 59 KH</span>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:18px;font-weight:800;color:#2563eb">36.2t</div>
+            <div style="font-size:9px;color:var(--text3)">Tuổi TB</div>
+          </div>
+        </div>
+        <div class="pstat"><span class="pstat-label">Thu nhập ước tính</span><span class="pstat-val" style="color:#2563eb">~17 tr/tháng</span></div>
+        <div class="pstat"><span class="pstat-label">DTI trung bình</span><span class="pstat-val" style="color:#d97706">32.5%</span></div>
+        <div class="pstat"><span class="pstat-label">Tổng Điểm TB</span><span class="pstat-val" style="color:#059669">88.4đ ★</span></div>
+        <div class="pstat"><span class="pstat-label">Có TSDB</span><span class="pstat-val" style="color:#059669">100% ✓</span></div>
+        <div class="pstat"><span class="pstat-label">Đang Có Vay</span><span class="pstat-val" style="color:#d97706">44.1%</span></div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:3px">Giới tính: Nam 47.5% · Nữ 52.5%</div>
+          <div class="gender-bar">
+            <div class="gender-m" style="width:47.5%"></div>
+            <div class="gender-f" style="width:52.5%"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">CIC profile — tốt nhất trong 4 nhóm</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <span style="font-size:10px;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px">Nhóm 1: 91.5% ★</span>
+            <span style="font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px">Nhóm 2: 8.5%</span>
+            <span style="font-size:10px;font-weight:700;background:#ecfdf5;color:#059669;padding:2px 7px;border-radius:10px">CIC 3-5: 0% ✓</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-body">
+        <div class="insight-box" style="border-color:#2563eb;background:#eff6ff">
+          <b style="color:#1e40af">Kịch bản tư vấn:</b> 100% có TSDB → điều kiện vay thuận lợi nhất. DTI 32.5% còn dư địa. CIC 91.5% nhóm 1 — ưu tiên gọi ngay, offer gói vay mua nhà/ô tô lãi suất ưu đãi.
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:5px">Nghề nghiệp nổi bật</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="font-size:10px;background:#f0f4ff;color:#3b4a8e;padding:2px 7px;border-radius:8px;font-weight:600">NVVP: 20</span>
+            <span style="font-size:10px;background:#f0f4ff;color:#3b4a8e;padding:2px 7px;border-radius:8px;font-weight:600">Kinh doanh: 19</span>
+            <span style="font-size:10px;background:#f0f4ff;color:#3b4a8e;padding:2px 7px;border-radius:8px;font-weight:600">Công chức: 11</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD -->
+    <div class="profile">
+      <div class="profile-top" style="border-top:4px solid #db2777">
+        <div class="profile-icon-row">
+          <div class="picon" style="background:#db2777">TT</div>
+          <div>
+            <div class="pname">Thẻ tín dụng · CARD</div>
+            <span class="ptag" style="background:#fce7f3;color:#9d174d">n = 78 KH</span>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:18px;font-weight:800;color:#db2777">36.5t</div>
+            <div style="font-size:9px;color:var(--text3)">Tuổi TB</div>
+          </div>
+        </div>
+        <div class="pstat"><span class="pstat-label">Thu nhập ước tính</span><span class="pstat-val" style="color:#db2777">~13.2 tr/tháng</span></div>
+        <div class="pstat"><span class="pstat-label">DTI trung bình</span><span class="pstat-val" style="color:#059669">25.9% ✓</span></div>
+        <div class="pstat"><span class="pstat-label">Tổng Điểm TB</span><span class="pstat-val" style="color:#059669">83.8đ</span></div>
+        <div class="pstat"><span class="pstat-label">Có TSDB</span><span class="pstat-val">46.2%</span></div>
+        <div class="pstat"><span class="pstat-label">Đang Có Vay</span><span class="pstat-val">38.5%</span></div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:3px">Giới tính: Nam 51.3% · Nữ 48.7%</div>
+          <div class="gender-bar">
+            <div class="gender-m" style="width:51.3%"></div>
+            <div class="gender-f" style="width:48.7%"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">CIC profile</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <span style="font-size:10px;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px">Nhóm 1: 76.9%</span>
+            <span style="font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px">Nhóm 2: 23.1%</span>
+            <span style="font-size:10px;font-weight:700;background:#ecfdf5;color:#059669;padding:2px 7px;border-radius:10px">CIC 3-5: 0% ✓</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-body">
+        <div class="insight-box" style="border-color:#db2777;background:#fdf2f8">
+          <b style="color:#9d174d">Kịch bản tư vấn:</b> Nhóm đông nhất (78 KH), DTI thấp 25.9% rất an toàn, 84.6% đã là SQL. Tư vấn thẻ hoàn tiền/cashback. CIC 100% nhóm 1-2 → phê duyệt nhanh.
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:5px">Nghề nghiệp nổi bật</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="font-size:10px;background:#fdf0f7;color:#9d174d;padding:2px 7px;border-radius:8px;font-weight:600">NVVP: 31</span>
+            <span style="font-size:10px;background:#fdf0f7;color:#9d174d;padding:2px 7px;border-radius:8px;font-weight:600">Công chức: 20</span>
+            <span style="font-size:10px;background:#fdf0f7;color:#9d174d;padding:2px 7px;border-radius:8px;font-weight:600">Kinh doanh: 16</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="profile">
+      <div class="profile-top" style="border-top:4px solid #059669">
+        <div class="profile-icon-row">
+          <div class="picon" style="background:#059669">TK</div>
+          <div>
+            <div class="pname">Tiết kiệm · DEPOSIT</div>
+            <span class="ptag" style="background:#d1fae5;color:#065f46">n = 30 KH</span>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:18px;font-weight:800;color:#059669">41.9t</div>
+            <div style="font-size:9px;color:var(--text3)">Tuổi TB</div>
+          </div>
+        </div>
+        <div class="pstat"><span class="pstat-label">Thu nhập ước tính</span><span class="pstat-val" style="color:#059669">~12.5 tr/tháng</span></div>
+        <div class="pstat"><span class="pstat-label">DTI trung bình</span><span class="pstat-val" style="color:#059669">8.4% ★</span></div>
+        <div class="pstat"><span class="pstat-label">Tổng Điểm TB</span><span class="pstat-val" style="color:#059669">83.5đ</span></div>
+        <div class="pstat"><span class="pstat-label">Có TSDB</span><span class="pstat-val" style="color:#059669">60.0%</span></div>
+        <div class="pstat"><span class="pstat-label">Đang Có Vay</span><span class="pstat-val" style="color:#059669">10.0% ↓</span></div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:3px">Giới tính: Nam 30% · Nữ 70%</div>
+          <div class="gender-bar">
+            <div class="gender-m" style="width:30%"></div>
+            <div class="gender-f" style="width:70%"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">CIC profile</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <span style="font-size:10px;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px">Nhóm 1: 70.0%</span>
+            <span style="font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px">Nhóm 2: 30.0%</span>
+            <span style="font-size:10px;font-weight:700;background:#ecfdf5;color:#059669;padding:2px 7px;border-radius:10px">CIC 3-5: 0% ✓</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-body">
+        <div class="insight-box" style="border-color:#059669;background:#f0fdf4">
+          <b style="color:#065f46">Kịch bản tư vấn:</b> DTI 8.4% — thấp nhất toàn bộ data, tài chính rất lành mạnh. 70% nữ, tuổi TB 41.9 → tư vấn tiết kiệm kỳ hạn dài + cross-sell LOAN khi DTI còn nhiều dư địa.
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:5px">Nghề nghiệp nổi bật</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="font-size:10px;background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:8px;font-weight:600">Công chức: 9</span>
+            <span style="font-size:10px;background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:8px;font-weight:600">NVVP: 9</span>
+            <span style="font-size:10px;background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:8px;font-weight:600">Khác: 5</span>
+            <span style="font-size:10px;background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:8px;font-weight:600">Nghỉ hưu: 2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANCEL -->
+    <div class="profile">
+      <div class="profile-top" style="border-top:4px solid #d97706">
+        <div class="profile-icon-row">
+          <div class="picon" style="background:#d97706">HB</div>
+          <div>
+            <div class="pname">Không tiềm năng · CANCEL</div>
+            <span class="ptag" style="background:#fef3c7;color:#92400e">n = 133 KH</span>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:18px;font-weight:800;color:#d97706">35.2t</div>
+            <div style="font-size:9px;color:var(--text3)">Tuổi TB</div>
+          </div>
+        </div>
+        <div class="pstat"><span class="pstat-label">Thu nhập ước tính</span><span class="pstat-val" style="color:#ef4444">~9.1 tr/tháng ↓</span></div>
+        <div class="pstat"><span class="pstat-label">DTI trung bình</span><span class="pstat-val" style="color:#ef4444">67.4% ✗</span></div>
+        <div class="pstat"><span class="pstat-label">Tổng Điểm TB</span><span class="pstat-val" style="color:#ef4444">23.2đ ✗</span></div>
+        <div class="pstat"><span class="pstat-label">Có TSDB</span><span class="pstat-val" style="color:#ef4444">37.6%</span></div>
+        <div class="pstat"><span class="pstat-label">Đang Có Vay</span><span class="pstat-val" style="color:#ef4444">61.7% ↑</span></div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:3px">Giới tính: Nam 46.6% · Nữ 53.4%</div>
+          <div class="gender-bar">
+            <div class="gender-m" style="width:46.6%"></div>
+            <div class="gender-f" style="width:53.4%"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">CIC profile — rủi ro cao nhất</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <span style="font-size:10px;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px">Nhóm 1: 18.0%</span>
+            <span style="font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px">Nhóm 2: 27.8%</span>
+            <span style="font-size:10px;font-weight:700;background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:10px">Nhóm 3-5: 54.1% ✗</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-body">
+        <div class="insight-box" style="border-color:#d97706;background:#fffbeb">
+          <b style="color:#92400e">Chiến lược:</b> 54.1% CIC 3-5 → bắt buộc loại theo TT11/2021. DTI 67.4% vượt ngưỡng an toàn, 61.7% đang vay thêm. Tập trung ngân sách vào 167 KH tiềm năng còn lại.
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:5px">Nghề nghiệp phân bố</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="font-size:10px;background:#fef9ee;color:#92400e;padding:2px 7px;border-radius:8px;font-weight:600">NVVP: 40</span>
+            <span style="font-size:10px;background:#fef9ee;color:#92400e;padding:2px 7px;border-radius:8px;font-weight:600">Công chức: 28</span>
+            <span style="font-size:10px;background:#fef9ee;color:#92400e;padding:2px 7px;border-radius:8px;font-weight:600">Kinh doanh: 27</span>
+            <span style="font-size:10px;background:#fef9ee;color:#92400e;padding:2px 7px;border-radius:8px;font-weight:600">Lao động: 24</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOX PLOT + tables row -->
+  <div style="display:grid;grid-template-columns:1fr 380px 340px;gap:12px">
+    <!-- Box plot tuổi -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Phân phối tuổi theo sản phẩm — Box Plot</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">300 KH thực tế</span>
+      </div>
+      <div style="position:relative;height:220px"><canvas id="boxPlot"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">📦</span>
+        <span>DEPOSIT có tuổi TB cao nhất (41.9t) phù hợp với giai đoạn tích lũy. LOAN và CARD tương đồng (~36t). CANCEL trẻ hơn (35.2t) nhưng tài chính chưa ổn định.</span>
+      </div>
+    </div>
+    <!-- Radar -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">So sánh chỉ số TB theo nhóm</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">Chuẩn hoá 0–100</span>
+      </div>
+      <div style="position:relative;height:220px"><canvas id="radarComp"></canvas></div>
+    </div>
+    <!-- Quick stats table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Bảng tổng hợp chỉ số chân dung</span>
+      </div>
+      <table class="mini-table">
+        <thead>
+          <tr><th>Chỉ số</th><th style="color:#2563eb">LOAN</th><th style="color:#db2777">CARD</th><th style="color:#059669">DEPOSIT</th><th style="color:#d97706">CANCEL</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>n (KH)</td><td>59</td><td>78</td><td>30</td><td style="color:#d97706">133</td></tr>
+          <tr><td>Tuổi TB</td><td>36.2</td><td>36.5</td><td><b style="color:#059669">41.9</b></td><td>35.2</td></tr>
+          <tr><td>TN ước tính</td><td><b style="color:#2563eb">17tr</b></td><td>13.2tr</td><td>12.5tr</td><td style="color:#ef4444">9.1tr</td></tr>
+          <tr><td>DTI TB</td><td style="color:#d97706">32.5%</td><td style="color:#059669">25.9%</td><td style="color:#059669"><b>8.4% ★</b></td><td style="color:#ef4444">67.4%</td></tr>
+          <tr><td>Score TB</td><td><b style="color:#2563eb">88.4</b></td><td>83.8</td><td>83.5</td><td style="color:#ef4444">23.2</td></tr>
+          <tr><td>CIC Nhóm 1</td><td><b style="color:#2563eb">91.5% ★</b></td><td>76.9%</td><td>70.0%</td><td style="color:#ef4444">18.0%</td></tr>
+          <tr><td>Có TSDB</td><td><b style="color:#059669">100% ★</b></td><td>46.2%</td><td>60.0%</td><td style="color:#ef4444">37.6%</td></tr>
+          <tr><td>Nam/Nữ</td><td>48/52%</td><td>51/49%</td><td style="color:#e879f9">30/70%</td><td>47/53%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TRANG 3 — SQL / MQL
+══════════════════════════════════════════════════════ -->
+<div class="page" id="tab2">
+  <!-- TOP KPI -->
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px">
+    <div class="kpi" style="--kpi-color:#003087">
+      <div class="kpi-label">Tổng 300 KH đầu vào</div>
+      <div class="kpi-val">300</div>
+      <div class="kpi-sub">Đã chấm điểm</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#ef4444">
+      <div class="kpi-label">Bỏ qua (CANCEL)</div>
+      <div class="kpi-val" style="color:#ef4444">87</div>
+      <div class="kpi-sub">29.0% · Điểm &lt;40đ</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#10b981;background:#f0fdf4">
+      <div class="kpi-label" style="color:#065f46">SQL ≥ 70đ</div>
+      <div class="kpi-val" style="color:#065f46">155</div>
+      <div class="kpi-sub" style="color:#059669">51.7% tổng · Score TB 87.4</div>
+      <div class="kpi-delta up">CARD:66 | LOAN:58 | DEP:26</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f59e0b;background:#fffbeb">
+      <div class="kpi-label" style="color:#92400e">MQL 40–69đ</div>
+      <div class="kpi-val" style="color:#b45309">58</div>
+      <div class="kpi-sub" style="color:#d97706">19.3% · Score TB 56.3</div>
+      <div class="kpi-delta" style="color:#d97706">CANCEL:41 | CARD:12 | DEP:4</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#94a3b8">
+      <div class="kpi-label">Score TB tổng</div>
+      <div class="kpi-val" style="color:#64748b">57.8</div>
+      <div class="kpi-sub">300 KH · Max: 100đ</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#06b6d4;background:#f0fdfe">
+      <div class="kpi-label" style="color:#0e7490">Tiềm năng qua lọc</div>
+      <div class="kpi-val" style="color:#0891b2">167</div>
+      <div class="kpi-sub" style="color:#0891b2">55.7% · CIC 100% nhóm 1-2</div>
+      <div class="kpi-delta up">Sẵn sàng tư vấn ngay</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:280px 1fr 430px;gap:12px">
+
+    <!-- FUNNEL -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-header"><span class="card-title">Phễu chuyển đổi</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px">
+        <div class="funnel-item">
+          <span class="funnel-label" style="font-size:10px">Tổng KH đầu vào</span>
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:100%;background:#003087">300 KH</div></div>
+          <span class="funnel-count" style="color:#003087;font-size:11px">100%</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3);padding-left:150px">↓ Lọc nhãn CANCEL</div>
+        <div class="funnel-item">
+          <span class="funnel-label" style="font-size:10px">KH tiềm năng (3 SP)</span>
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:55.7%;background:#0057b8">167 KH</div></div>
+          <span class="funnel-count" style="color:#0057b8;font-size:11px">55.7%</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3);padding-left:150px">↓ CIC kiểm tra</div>
+        <div class="funnel-item">
+          <span class="funnel-label" style="font-size:10px">Qua lọc CIC (100% nhóm 1-2)</span>
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:55.7%;background:#1a7fd4">167 KH</div></div>
+          <span class="funnel-count" style="color:#1a7fd4;font-size:11px">55.7%</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3);padding-left:150px">↓ Scoring</div>
+        <div class="funnel-item">
+          <span class="funnel-label" style="font-size:10px">MQL (≥ 40đ)</span>
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:71%;background:#d97706">212 KH</div></div>
+          <span class="funnel-count" style="color:#d97706;font-size:11px">70.7%</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3);padding-left:150px">↓ Ngưỡng SQL</div>
+        <div class="funnel-item">
+          <span class="funnel-label" style="font-size:10px">SQL (≥ 70đ)</span>
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:51.7%;background:#059669">155 KH</div></div>
+          <span class="funnel-count" style="color:#059669;font-size:11px">51.7%</span>
+        </div>
+      </div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">💡</span>
+        <span>Tỷ lệ SQL/đầu vào 51.7% — vượt benchmark ngành telesale B2C (8–15%). Nhóm tiềm năng có CIC 100% nhóm 1-2, không có rào cản pháp lý.</span>
+      </div>
+    </div>
+
+    <!-- SCORE DIST + SQL by product -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Phân bố điểm Scoring theo sản phẩm</span>
+          <span class="card-badge" style="background:#f0fdf4;color:#065f46">167 KH tiềm năng</span>
+        </div>
+        <div style="position:relative;height:140px"><canvas id="scoreDist"></canvas></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">SQL/MQL theo sản phẩm</span></div>
+          <div style="position:relative;height:130px"><canvas id="sqlByProd"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Điểm TB từng nhóm tiêu chí</span></div>
+          <div style="position:relative;height:130px"><canvas id="criteriaScore"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIORITY CALL LIST -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-header">
+        <span class="card-title">Danh sách ưu tiên gọi hôm nay</span>
+        <span class="card-badge" style="background:#d1fae5;color:#065f46">Top SQL thực tế</span>
+      </div>
+      <div style="overflow-y:auto;flex:1;max-height:340px">
+        <table class="mini-table">
+          <thead>
+            <tr><th>#</th><th>Khách hàng</th><th>SP</th><th>Điểm</th><th>DTI</th><th>Lead</th></tr>
+          </thead>
+          <tbody id="priorityTbl"></tbody>
+        </table>
+      </div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">📞</span>
+        <span>Ưu tiên gọi LOAN SQL trước — 91.5% CIC nhóm 1, 100% có TSDB. CARD SQL đông nhất (66 KH) tỷ lệ chuyển đổi cao. Score DEPOSIT TB 83.5đ — ổn định.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+        <div style="background:#dbeafe;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#1e40af;font-weight:700;text-transform:uppercase">LOAN SQL</div>
+          <div style="font-size:20px;font-weight:800;color:#2563eb">58</div>
+          <div style="font-size:9px;color:#6b7a8d">Score TB: 88.4</div>
+        </div>
+        <div style="background:#fce7f3;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#9d174d;font-weight:700;text-transform:uppercase">CARD SQL</div>
+          <div style="font-size:20px;font-weight:800;color:#db2777">66</div>
+          <div style="font-size:9px;color:#6b7a8d">Score TB: 83.8</div>
+        </div>
+        <div style="background:#f0fdf4;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#065f46;font-weight:700;text-transform:uppercase">DEPOSIT SQL</div>
+          <div style="font-size:20px;font-weight:800;color:#059669">26</div>
+          <div style="font-size:9px;color:#6b7a8d">Score TB: 83.5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TRANG 4 — SO SÁNH SẢN PHẨM
+══════════════════════════════════════════════════════ -->
+<div class="page" id="tab3">
+  <div style="display:grid;grid-template-columns:1fr 1fr 360px;gap:12px;margin-bottom:12px">
+
+    <!-- Thu nhập + DTI -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Thu nhập & DTI theo sản phẩm</span>
+        <span class="card-badge" style="background:#eff6ff;color:#2563eb">300 KH thực tế</span>
+      </div>
+      <div style="position:relative;height:240px"><canvas id="incDti"></canvas></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
+        <div style="background:#eff6ff;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#1e40af;font-weight:700">LOAN</div>
+          <div id="t4-tn-loan" style="font-size:15px;font-weight:800;color:#2563eb">~17M</div>
+          <div id="t4-dti-loan" style="font-size:9px;color:var(--text3)">DTI 32.5%</div>
+        </div>
+        <div style="background:#fce7f3;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#9d174d;font-weight:700">CARD</div>
+          <div id="t4-tn-card" style="font-size:15px;font-weight:800;color:#db2777">~13.2M</div>
+          <div id="t4-dti-card" style="font-size:9px;color:var(--text3)">DTI 25.9%</div>
+        </div>
+        <div style="background:#d1fae5;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#065f46;font-weight:700">DEPOSIT</div>
+          <div id="t4-tn-deposit" style="font-size:15px;font-weight:800;color:#059669">~12.5M</div>
+          <div id="t4-dti-deposit" style="font-size:9px;color:var(--text3)">DTI 8.4%</div>
+        </div>
+        <div style="background:#fef3c7;border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:#92400e;font-weight:700">CANCEL</div>
+          <div id="t4-tn-cancel" style="font-size:15px;font-weight:800;color:#d97706">~9.1M</div>
+          <div id="t4-dti-cancel" style="font-size:9px;color:var(--text3)">DTI 67.4%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoring criteria breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Breakdown Điểm Thành Phần — Trung bình</span>
+        <span class="card-badge" style="background:#f1f5f9;color:#475569">5 tiêu chí chấm điểm</span>
+      </div>
+      <div style="position:relative;height:310px"><canvas id="featureImp"></canvas></div>
+    </div>
+
+    <!-- Top 3 phân biệt -->
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card-header"><span class="card-title">Top 3 đặc điểm phân biệt</span></div>
+
+      <div style="border:1px solid #dbeafe;border-radius:10px;padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:28px;height:28px;border-radius:8px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff">VV</div>
+          <span style="font-size:12px;font-weight:800;color:#1e40af">LOAN — Vay vốn</span>
+        </div>
+        <div style="font-size:11px;color:#374151;line-height:1.8">
+          1. CIC Nhóm 1: <b>91.5%</b> — tốt nhất<br>
+          2. 100% có TSDB — đảm bảo vay<br>
+          3. DTI 32.5% — còn dư địa tín dụng
+        </div>
+      </div>
+      <div style="border:1px solid #fce7f3;border-radius:10px;padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:28px;height:28px;border-radius:8px;background:#db2777;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff">TT</div>
+          <span style="font-size:12px;font-weight:800;color:#9d174d">CARD — Thẻ tín dụng</span>
+        </div>
+        <div style="font-size:11px;color:#374151;line-height:1.8">
+          1. Nhóm đông nhất (78 KH), 84.6% là SQL<br>
+          2. DTI thấp 25.9% → phê duyệt dễ<br>
+          3. NVVP + Công chức chiếm 51 KH (65%)
+        </div>
+      </div>
+      <div style="border:1px solid #d1fae5;border-radius:10px;padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="width:28px;height:28px;border-radius:8px;background:#059669;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff">TK</div>
+          <span style="font-size:12px;font-weight:800;color:#065f46">DEPOSIT — Tiết kiệm</span>
+        </div>
+        <div style="font-size:11px;color:#374151;line-height:1.8">
+          1. DTI 8.4% — thấp nhất toàn bộ data<br>
+          2. 70% nữ, tuổi 41.9 — tích lũy bền vững<br>
+          3. Đang có vay chỉ 10% → ít áp lực tài chính
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+    <!-- CIC bar -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Tỷ lệ CIC Nhóm 1 — uy tín tín dụng</span>
+      </div>
+      <div style="position:relative;height:150px"><canvas id="cicBar2"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">⭐</span>
+        <span>Khoảng cách LOAN–CANCEL về CIC nhóm 1 là <b>73.5%</b> — chênh lệch lớn nhất. Ba nhóm tiềm năng đều có CIC 3-5 = 0% → không rủi ro pháp lý.</span>
+      </div>
+    </div>
+    <!-- DTI -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Phân phối DTI — đường xu hướng</span>
+      </div>
+      <div style="position:relative;height:150px"><canvas id="dtiLine"></canvas></div>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">📈</span>
+        <span>DTI tỷ lệ nghịch với tiềm năng chuyển đổi. DEPOSIT DTI 8.4% cực kỳ an toàn. Cross-sell DEPOSIT→LOAN hiệu quả nhất vì DTI còn rất nhiều dư địa.</span>
+      </div>
+    </div>
+    <!-- Strategic matrix -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Ma trận chiến lược sản phẩm</span>
+        <span class="card-badge" style="background:#eff6ff;color:#2563eb">Đề xuất</span>
+      </div>
+      <table class="mini-table">
+        <thead>
+          <tr><th>Chiến lược</th><th>Từ</th><th>Sang</th><th>Điều kiện thực tế</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge" style="background:#d1fae5;color:#065f46">Cross-sell</span></td>
+            <td><span class="badge b-dep">DEPOSIT</span></td>
+            <td><span class="badge b-loan">LOAN</span></td>
+            <td style="font-size:10px">DTI &lt;20%, TSDB có, Tuổi 40-55</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#dbeafe;color:#1e40af">Up-sell</span></td>
+            <td><span class="badge b-card">CARD</span></td>
+            <td><span class="badge b-loan">LOAN</span></td>
+            <td style="font-size:10px">TSDB có, CIC nhóm 1, DTI &lt;35%</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#fce7f3;color:#9d174d">Bundle</span></td>
+            <td><span class="badge b-loan">LOAN</span></td>
+            <td><span class="badge b-card">CARD</span></td>
+            <td style="font-size:10px">Score ≥ 90đ, DTI &lt;35%</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#fef3c7;color:#92400e">Nurture</span></td>
+            <td><span class="badge b-cancel">CANCEL</span></td>
+            <td><span class="badge b-card">CARD</span></td>
+            <td style="font-size:10px">Sau 6t cải thiện CIC xuống nhóm 2</td>
+          </tr>
+          <tr>
+            <td><span class="badge" style="background:#f0fdf4;color:#065f46">Retain</span></td>
+            <td><span class="badge b-dep">DEPOSIT</span></td>
+            <td><span class="badge b-dep">DEPOSIT</span></td>
+            <td style="font-size:10px">Tăng kỳ hạn, nâng lãi suất</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-strip" style="margin-top:8px">
+        <span class="insight-icon">🎯</span>
+        <span>Cross-sell DEPOSIT→LOAN: 30 KH DEPOSIT có DTI 8.4% là cơ hội vàng — rủi ro thấp nhất, tiềm năng doanh thu cao nhất.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="watermark">ACB · Lead Intelligence · 300 KH · 2025</div>
+
+<script src="dashboard_data.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let currentFilter = '3000'; // '3000' | '300'
+let currentTab = 0;
+const charts = {}; // lưu chart instances để update
+
+// ══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════════
+function switchTab(n, btn) {
+  currentTab = n;
+  document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // Hiện/ẩn filter: chỉ T1(0) và T4(3)
+  document.getElementById('filterWrap').style.display = (n===0||n===3) ? 'flex' : 'none';
+}
+
+// ══════════════════════════════════════════════════════
+// FILTER
+// ══════════════════════════════════════════════════════
+function setFilter(val) {
+  currentFilter = val;
+  document.getElementById('btnFilter3000').classList.toggle('filter-active', val==='3000');
+  document.getElementById('btnFilter300').classList.toggle('filter-active',  val==='300');
+  const D = val==='3000' ? DATA_3000 : DATA_300;
+  updateTab1(D);
+  updateTab4(D);
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function hmColor(v, maxV) {
+  if(v===0) return {bg:'#f8fafc',fg:'#cbd5e1'};
+  const t = Math.min(v/maxV,1);
+  if(t<.2) return {bg:'#eff6ff',fg:'#1e40af'};
+  if(t<.4) return {bg:'#bfdbfe',fg:'#1e3a8a'};
+  if(t<.6) return {bg:'#60a5fa',fg:'#fff'};
+  if(t<.8) return {bg:'#2563eb',fg:'#fff'};
+  return {bg:'#1e3a8a',fg:'#fff'};
+}
+
+function updateChart(id, newData) {
+  const ch = charts[id];
+  if (!ch) return;
+  newData.datasets.forEach((ds,i) => {
+    if(ch.data.datasets[i]) ch.data.datasets[i].data = ds.data;
+  });
+  if(newData.labels) ch.data.labels = newData.labels;
+  ch.update('none'); // 'none' = no animation on data update để giữ nguyên animation ban đầu
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 1 — CẬP NHẬT THEO FILTER
+// ══════════════════════════════════════════════════════
+function updateTab1(D) {
+  const kpi = D.kpi;
+  const total = kpi.total;
+
+  // KPI values
+  document.getElementById('kpi-total').textContent = total.toLocaleString('vi-VN');
+  document.getElementById('kpi-loan').textContent  = kpi.loan;
+  document.getElementById('kpi-card').textContent  = kpi.card;
+  document.getElementById('kpi-dep').textContent   = kpi.deposit;
+  document.getElementById('kpi-cancel').textContent= kpi.cancel;
+  document.getElementById('kpi-loan-pct').textContent  = (kpi.loan/total*100).toFixed(1)+'% tổng KH';
+  document.getElementById('kpi-card-pct').textContent  = (kpi.card/total*100).toFixed(1)+'% tổng KH';
+  document.getElementById('kpi-dep-pct').textContent   = (kpi.deposit/total*100).toFixed(1)+'% tổng KH';
+  document.getElementById('kpi-cancel-pct').textContent= (kpi.cancel/total*100).toFixed(1)+'% tổng KH';
+
+  // Donut
+  updateChart('donut1', {
+    labels:['LOAN','CARD','DEPOSIT','CANCEL'],
+    datasets:[{data: D.donut}]
+  });
+  // Cập nhật tooltip callback
+  charts['donut1'].options.plugins.tooltip.callbacks.label = c=>`${c.label}: ${c.parsed} (${(c.parsed/total*100).toFixed(1)}%)`;
+
+  // Legend donut labels
+  document.getElementById('donut-loan-n').textContent = kpi.loan;
+  document.getElementById('donut-loan-pct').textContent = `(${(kpi.loan/total*100).toFixed(1)}%)`;
+  document.getElementById('donut-card-n').textContent = kpi.card;
+  document.getElementById('donut-card-pct').textContent = `(${(kpi.card/total*100).toFixed(1)}%)`;
+  document.getElementById('donut-dep-n').textContent = kpi.deposit;
+  document.getElementById('donut-dep-pct').textContent = `(${(kpi.deposit/total*100).toFixed(1)}%)`;
+  document.getElementById('donut-cancel-n').textContent = kpi.cancel;
+  document.getElementById('donut-cancel-pct').textContent = `(${(kpi.cancel/total*100).toFixed(1)}%)`;
+
+  // Heatmap
+  const hmRows=['Công chức','NVVP','Kinh doanh','Lao động','Nghỉ hưu','Khác'];
+  const hmCols=['CANCEL','CARD','DEPOSIT','LOAN'];
+  const hmVals = hmRows.map(r=>hmCols.map(c=>D.heatmap[r]?D.heatmap[r][c]||0:0));
+  const maxV = Math.max(...hmVals.flat());
+  let hmHtml = '<table class="hm-table"><thead><tr><th>Nghề nghiệp</th>';
+  hmCols.forEach(c=>{hmHtml+=`<th>${c}</th>`;});
+  hmHtml+='</tr></thead><tbody>';
+  hmRows.forEach((row,ri)=>{
+    hmHtml+=`<tr><td>${row}</td>`;
+    hmCols.forEach((_,ci)=>{
+      const v=hmVals[ri][ci];
+      const {bg,fg}=hmColor(v,maxV);
+      hmHtml+=`<td style="background:${bg};color:${fg}">${v}</td>`;
+    });
+    hmHtml+='</tr>';
+  });
+  hmHtml+='</tbody></table>';
+  document.getElementById('hmWrap').innerHTML=hmHtml;
+
+  // CIC stacked
+  updateChart('cicStack', {datasets:[
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n1)},
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n2)},
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n35)},
+  ]});
+
+  // DTI bar
+  updateChart('dtiChart', {datasets:[
+    {data:[D.dti.DEPOSIT, D.dti.CARD, D.dti.LOAN, D.dti.CANCEL]}
+  ]});
+
+  // Badge tổng KH donut + heatmap
+  document.querySelectorAll('.badge-filter-total').forEach(el=>{
+    el.textContent = total.toLocaleString('vi-VN')+' KH';
+  });
+  charts['donut1'].update('none');
+  charts['cicStack'].update('none');
+  charts['dtiChart'].update('none');
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 4 — CẬP NHẬT THEO FILTER
+// ══════════════════════════════════════════════════════
+function updateTab4(D) {
+  const inc = D.income;
+  // Inc + DTI
+  updateChart('incDti', {datasets:[
+    {data:[inc.LOAN*4.29, inc.CARD*4.29, inc.DEPOSIT*4.29, inc.CANCEL*4.29].map((_,i)=>{
+      // Tính thu nhập từ bac_tn * hệ số ~4tr
+      const prods=['LOAN','CARD','DEPOSIT','CANCEL'];
+      const p=D.profiles[prods[i]];
+      return parseFloat((p.bac_tn*4.0).toFixed(1));
+    })},
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.dti[k])}
+  ]});
+
+  // Các mini badge thu nhập / DTI trong tab4
+  ['LOAN','CARD','DEPOSIT','CANCEL'].forEach(k=>{
+    const p = D.profiles[k];
+    const el_tn = document.getElementById(`t4-tn-${k.toLowerCase()}`);
+    const el_dti= document.getElementById(`t4-dti-${k.toLowerCase()}`);
+    if(el_tn) el_tn.textContent = `~${(p.bac_tn*4.0).toFixed(1)}M`;
+    if(el_dti) el_dti.textContent= `DTI ${D.dti[k]}%`;
+  });
+
+  // Score breakdown (featureImp)
+  updateChart('featureImp', {datasets:[
+    {data: D.profiles.LOAN  ? [D.profiles.LOAN.cic_n1/100*35, D.dti.LOAN<40?25-D.dti.LOAN/4:5, D.income.LOAN/5*20, 8, D.profiles.LOAN.tsdb_pct/100*10].map(v=>parseFloat(v.toFixed(1))) : [35,24,16,9,10]},
+    {data: D.profiles.CARD  ? [D.profiles.CARD.cic_n1/100*35, D.dti.CARD<40?25-D.dti.CARD/4:5, D.income.CARD/5*20, 8, D.profiles.CARD.tsdb_pct/100*10].map(v=>parseFloat(v.toFixed(1))) : [33,22,14,9,5]},
+    {data: D.profiles.DEPOSIT?[D.profiles.DEPOSIT.cic_n1/100*35, D.dti.DEPOSIT<40?25-D.dti.DEPOSIT/4:5, D.income.DEPOSIT/5*20, 8, D.profiles.DEPOSIT.tsdb_pct/100*10].map(v=>parseFloat(v.toFixed(1))) : [32,25,14,10,6]},
+    {data: D.profiles.CANCEL?[D.profiles.CANCEL.cic_n1/100*35, D.dti.CANCEL<40?25-D.dti.CANCEL/4:2, D.income.CANCEL/5*20, 6, D.profiles.CANCEL.tsdb_pct/100*10].map(v=>parseFloat(v.toFixed(1))) : [10,2,8,8,4]},
+  ]});
+
+  // CIC bar2
+  updateChart('cicBar2', {datasets:[
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n1)}
+  ]});
+
+  // DTI line
+  updateChart('dtiLine', {datasets:[
+    {data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.dti[k]/100)}
+  ]});
+
+  charts['incDti'].update('none');
+  charts['featureImp'].update('none');
+  charts['cicBar2'].update('none');
+  charts['dtiLine'].update('none');
+}
+
+// ══════════════════════════════════════════════════════
+// KHỞI TẠO — HEATMAP & PRIORITY LIST (dùng DATA_300 cố định cho T1 init)
+// ══════════════════════════════════════════════════════
+const callList = [
+  ['Chị Mai Nguyễn','LOAN',100,0.24],
+  ['Trung Trần','LOAN',98,0.32],
+  ['Duyên Bùi','LOAN',97,0.31],
+  ['Hải Xuân Bùi','DEPOSIT',97,0.05],
+  ['Tú Phú Dương','LOAN',97,0.28],
+  ['Lâm Vũ','CARD',97,0.30],
+  ['Phúc Trần','CARD',97,0.18],
+  ['Quý cô Mai Nguyễn','CARD',97,0.26],
+  ['Khoa Thế Dương','CARD',96,0.36],
+  ['Bảo Đặng','LOAN',96,0.31],
+  ['Chị Nhật Nguyễn','LOAN',96,0.31],
+  ['Quang Hữu Nguyễn','LOAN',96,0.34],
+  ['Thành Phạm','LOAN',95,0.34],
+  ['Khoa Phạm','DEPOSIT',95,0.12],
+  ['Quý cô Vi Đặng','CARD',95,0.23],
+];
+const spBadge = {LOAN:'b-loan',CARD:'b-card',DEPOSIT:'b-dep'};
+const tbody2 = document.getElementById('priorityTbl');
+callList.forEach((r,i) => {
+  const dtiColor = r[3]>0.5?'#ef4444':r[3]>0.35?'#d97706':'#059669';
+  tbody2.innerHTML += `<tr>
+    <td style="color:var(--text3);font-family:'JetBrains Mono',monospace">${String(i+1).padStart(2,'0')}</td>
+    <td style="font-weight:700;font-size:11px">${r[0]}</td>
+    <td><span class="badge ${spBadge[r[1]]}">${r[1]}</span></td>
+    <td style="font-weight:800;color:var(--acb-navy);font-family:'JetBrains Mono',monospace">${r[2]}</td>
+    <td style="font-size:11px;font-weight:600;color:${dtiColor}">${(r[3]*100).toFixed(0)}%</td>
+    <td><span class="badge b-sql">SQL</span></td>
+  </tr>`;
+});
+
+// ══════════════════════════════════════════════════════
+// KHỞI TẠO CHARTS (một lần duy nhất — data ban đầu = DATA_3000)
+// ══════════════════════════════════════════════════════
+const C = Chart;
+const D0 = DATA_3000; // default filter
+const D3 = DATA_3000; // T2/T3 luôn dùng 3000
+const D_sql = DATA_300; // T3 luôn dùng 300
+
+// ── TAB 1 ──
+charts['donut1'] = new C(document.getElementById('donut1'),{type:'doughnut',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[{data:D0.donut,backgroundColor:['#2563eb','#db2777','#059669','#d97706'],borderWidth:3,borderColor:'#fff',hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed} (${(c.parsed/D0.kpi.total*100).toFixed(1)}%)`}}}}});
+
+charts['leadByProd'] = new C(document.getElementById('leadByProd'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[
+  {label:'SQL',data:[D_sql.lead.sql.LOAN,D_sql.lead.sql.CARD,D_sql.lead.sql.DEPOSIT,D_sql.lead.sql.CANCEL],backgroundColor:['rgba(37,99,235,.8)','rgba(219,39,119,.8)','rgba(5,150,105,.8)','rgba(217,119,6,.5)'],borderRadius:4},
+  {label:'MQL',data:[D_sql.lead.mql.LOAN,D_sql.lead.mql.CARD,D_sql.lead.mql.DEPOSIT,D_sql.lead.mql.CANCEL],backgroundColor:['rgba(37,99,235,.3)','rgba(219,39,119,.3)','rgba(5,150,105,.3)','rgba(217,119,6,.3)'],borderRadius:4},
+  {label:'Bỏ qua',data:[D_sql.lead.bo.LOAN,D_sql.lead.bo.CARD,D_sql.lead.bo.DEPOSIT,D_sql.lead.bo.CANCEL],backgroundColor:'rgba(148,163,184,.5)',borderRadius:4},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:9,padding:6}}},scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,ticks:{font:{size:9}}}}}});
+
+charts['cicStack'] = new C(document.getElementById('cicStack'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[
+  {label:'CIC 1',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D0.cic[k].n1),backgroundColor:['rgba(37,99,235,.8)','rgba(219,39,119,.8)','rgba(5,150,105,.8)','rgba(217,119,6,.8)'],borderRadius:3},
+  {label:'CIC 2',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D0.cic[k].n2),backgroundColor:['rgba(37,99,235,.35)','rgba(219,39,119,.35)','rgba(5,150,105,.35)','rgba(217,119,6,.35)'],borderRadius:3},
+  {label:'CIC 3-5',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D0.cic[k].n35),backgroundColor:'rgba(239,68,68,.75)',borderRadius:3},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:8,padding:6}}},scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,max:100,ticks:{font:{size:9},callback:v=>v+'%'}}}}});
+
+charts['dtiChart'] = new C(document.getElementById('dtiChart'),{type:'bar',data:{labels:['DEPOSIT','CARD','LOAN','CANCEL'],datasets:[{label:'DTI TB (%)',data:[D0.dti.DEPOSIT,D0.dti.CARD,D0.dti.LOAN,D0.dti.CANCEL],backgroundColor:['#059669','#db2777','#2563eb','#d97706'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{min:0,max:80,ticks:{font:{size:10},callback:v=>v+'%'}}}}});
+
+charts['scoreGroupChart'] = new C(document.getElementById('scoreGroupChart'),{type:'bar',data:{labels:['Thấp\n0-40','Trung bình\n41-60','Khá\n61-80','Cao\n81-100'],datasets:[{label:'KH',data:[87,29,54,130],backgroundColor:['#ef4444','#f59e0b','#60a5fa','#059669'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y} KH`}}},scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9}}}}}});
+
+// ── TAB 1: Boxplot — dùng data filter (mặc định 3000) ──
+const bp = D0.boxplot;
+charts['boxPlot'] = new C(document.getElementById('boxPlot'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[
+  {label:'_',data:[[bp.LOAN.min,bp.LOAN.q1],[bp.CARD.min,bp.CARD.q1],[bp.DEPOSIT.min,bp.DEPOSIT.q1],[bp.CANCEL.min,bp.CANCEL.q1]],backgroundColor:'rgba(0,0,0,0)',borderColor:'rgba(0,0,0,0)'},
+  {label:'Q1–Median',data:[[bp.LOAN.q1,bp.LOAN.med],[bp.CARD.q1,bp.CARD.med],[bp.DEPOSIT.q1,bp.DEPOSIT.med],[bp.CANCEL.q1,bp.CANCEL.med]],backgroundColor:['rgba(37,99,235,.3)','rgba(219,39,119,.3)','rgba(5,150,105,.3)','rgba(217,119,6,.3)'],borderColor:['#2563eb','#db2777','#059669','#d97706'],borderWidth:1.5,borderRadius:3},
+  {label:'Median–Q3',data:[[bp.LOAN.med,bp.LOAN.q3],[bp.CARD.med,bp.CARD.q3],[bp.DEPOSIT.med,bp.DEPOSIT.q3],[bp.CANCEL.med,bp.CANCEL.q3]],backgroundColor:['rgba(37,99,235,.7)','rgba(219,39,119,.7)','rgba(5,150,105,.7)','rgba(217,119,6,.7)'],borderColor:['#2563eb','#db2777','#059669','#d97706'],borderWidth:1.5,borderRadius:3},
+  {label:'_',data:[[bp.LOAN.q3,bp.LOAN.max],[bp.CARD.q3,bp.CARD.max],[bp.DEPOSIT.q3,bp.DEPOSIT.max],[bp.CANCEL.q3,bp.CANCEL.max]],backgroundColor:'rgba(0,0,0,0)',borderColor:'rgba(0,0,0,0)'},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{font:{size:11}}},y:{min:18,max:70,title:{display:true,text:'Tuổi',font:{size:10}},ticks:{font:{size:10}}}}}});
+
+// ── TAB 1: Radar — luôn dùng DATA_3000 (T2 cố định) ──
+charts['radarComp'] = new C(document.getElementById('radarComp'),{type:'radar',data:{labels:['Thu nhập','CIC tốt','DTI an toàn','Điểm TB','Có TSDB'],datasets:[
+  {label:'LOAN',data:[D3.radar.LOAN[0],D3.radar.LOAN[1],D3.radar.LOAN[2]||67,D3.radar.LOAN[3]||88,D3.profiles.LOAN.tsdb_pct],borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.15)',pointBackgroundColor:'#2563eb',pointRadius:4},
+  {label:'CARD',data:[D3.radar.CARD[0],D3.radar.CARD[1],D3.radar.CARD[2]||73,D3.radar.CARD[3]||84,D3.profiles.CARD.tsdb_pct],borderColor:'#db2777',backgroundColor:'rgba(219,39,119,.1)',pointBackgroundColor:'#db2777',pointRadius:4},
+  {label:'DEPOSIT',data:[D3.radar.DEPOSIT[0],D3.radar.DEPOSIT[1],D3.radar.DEPOSIT[2]||92,D3.radar.DEPOSIT[3]||84,D3.profiles.DEPOSIT.tsdb_pct],borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',pointBackgroundColor:'#059669',pointRadius:4},
+  {label:'CANCEL',data:[D3.radar.CANCEL[0],D3.radar.CANCEL[1],0,D3.radar.CANCEL[3]||23,D3.profiles.CANCEL.tsdb_pct],borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.08)',pointBackgroundColor:'#d97706',pointRadius:4},
+]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:110,ticks:{font:{size:9},stepSize:20},pointLabels:{font:{size:10}}}},plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}}}}});
+
+// ── TAB 3: Score dist — luôn DATA_300 ──
+const sd = D_sql.score_dist;
+charts['scoreDist'] = new C(document.getElementById('scoreDist'),{type:'bar',data:{labels:['<40','40-59','60-69','70-79','80-89','90+'],datasets:[
+  {label:'LOAN',data:sd.LOAN,backgroundColor:'rgba(37,99,235,.7)',borderRadius:3},
+  {label:'CARD',data:sd.CARD,backgroundColor:'rgba(219,39,119,.7)',borderRadius:3},
+  {label:'DEPOSIT',data:sd.DEPOSIT,backgroundColor:'rgba(5,150,105,.7)',borderRadius:3},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:9},boxWidth:9,padding:6}}},scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9}},title:{display:true,text:'Số KH',font:{size:9}}}}}});
+
+// SQL by product — DATA_300
+charts['sqlByProd'] = new C(document.getElementById('sqlByProd'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[
+  {label:'SQL',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D_sql.lead.sql[k]),backgroundColor:['rgba(37,99,235,.8)','rgba(219,39,119,.8)','rgba(5,150,105,.8)','rgba(217,119,6,.5)'],borderRadius:3},
+  {label:'MQL',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D_sql.lead.mql[k]),backgroundColor:['rgba(37,99,235,.35)','rgba(219,39,119,.35)','rgba(5,150,105,.35)','rgba(217,119,6,.35)'],borderRadius:3},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:9},boxWidth:8,padding:4}}},scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9}}}}}});
+
+// Criteria score — DATA_300
+charts['criteriaScore'] = new C(document.getElementById('criteriaScore'),{type:'bar',data:{labels:['G1 CIC','G2 DTI','G3 TN','G4 NN','G5 TS'],datasets:[
+  {label:'SQL',data:D_sql.criteria.SQL,backgroundColor:'rgba(16,185,129,.8)',borderRadius:3},
+  {label:'MQL',data:D_sql.criteria.MQL,backgroundColor:'rgba(245,158,11,.8)',borderRadius:3},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:9},boxWidth:8,padding:4}}},scales:{x:{ticks:{font:{size:9}}},y:{max:40,ticks:{font:{size:9}}}}}});
+
+// ── TAB 4: Inc+DTI — filter ──
+charts['incDti'] = new C(document.getElementById('incDti'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[
+  {label:'Thu nhập ước tính (tr)',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>parseFloat((D0.profiles[k].bac_tn*4.0).toFixed(1))),backgroundColor:['rgba(37,99,235,.8)','rgba(219,39,119,.8)','rgba(5,150,105,.8)','rgba(217,119,6,.8)'],borderRadius:4,yAxisID:'y'},
+  {label:'DTI TB (%)',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D0.dti[k]),backgroundColor:['rgba(37,99,235,.2)','rgba(219,39,119,.2)','rgba(5,150,105,.2)','rgba(217,119,6,.2)'],borderColor:['#2563eb','#db2777','#059669','#d97706'],borderWidth:2,borderRadius:4,yAxisID:'y1'},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}}},scales:{y:{position:'left',title:{display:true,text:'Thu nhập (tr)',font:{size:9}},ticks:{font:{size:9}},max:25},y1:{position:'right',title:{display:true,text:'DTI (%)',font:{size:9}},ticks:{font:{size:9},callback:v=>v+'%'},max:80,grid:{drawOnChartArea:false}}}}});
+
+// featureImp — filter
+charts['featureImp'] = new C(document.getElementById('featureImp'),{type:'bar',data:{labels:['G1: CIC\n(max 35đ)','G2: DTI\n(max 25đ)','G3: Thu nhập\n(max 20đ)','G4: Nghề nghiệp\n(max 10đ)','G5: Tài sản\n(max 10đ)'],datasets:[
+  {label:'LOAN',data:D0.score_breakdown?D0.score_breakdown.LOAN:[35,24,16,9,10],backgroundColor:'rgba(37,99,235,.8)',borderRadius:4,barThickness:14},
+  {label:'CARD',data:D0.score_breakdown?D0.score_breakdown.CARD:[33,22,14,9,5],backgroundColor:'rgba(219,39,119,.8)',borderRadius:4,barThickness:14},
+  {label:'DEPOSIT',data:D0.score_breakdown?D0.score_breakdown.DEPOSIT:[32,25,14,10,6],backgroundColor:'rgba(5,150,105,.8)',borderRadius:4,barThickness:14},
+  {label:'CANCEL',data:D0.score_breakdown?D0.score_breakdown.CANCEL:[10,2,8,8,4],backgroundColor:'rgba(217,119,6,.6)',borderRadius:4,barThickness:14},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:9,padding:6}}},scales:{x:{ticks:{font:{size:9}}},y:{max:38,ticks:{font:{size:9}},title:{display:true,text:'Điểm TB',font:{size:9}}}}}});
+
+// cicBar2 — filter
+charts['cicBar2'] = new C(document.getElementById('cicBar2'),{type:'bar',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[{label:'CIC Nhóm 1 (%)',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D0.cic[k].n1),backgroundColor:['#2563eb','#db2777','#059669','#d97706'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{max:100,ticks:{font:{size:10},callback:v=>v+'%'}}}}});
+
+// dtiLine — filter
+charts['dtiLine'] = new C(document.getElementById('dtiLine'),{type:'line',data:{labels:['LOAN','CARD','DEPOSIT','CANCEL'],datasets:[{label:'DTI TB',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.dti[k]/100),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.1)',tension:.4,fill:true,pointBackgroundColor:['#2563eb','#db2777','#059669','#d97706'],pointRadius:7,pointHoverRadius:9,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{min:0,max:.9,ticks:{font:{size:10},callback:v=>(v*100).toFixed(0)+'%'}}}}});
+
+// ── KHỞI TẠO HeatMap & KPI ban đầu với DATA_3000 ──
+updateTab1(DATA_3000);
+updateTab4(DATA_3000);
+</script>
+</body>
+</html>

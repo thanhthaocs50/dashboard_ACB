@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600">
+<title>ACB — Lead Intelligence Dashboard 2025 · Tổng Quan</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --acb-navy: #003087;
+  --acb-blue: #0057b8;
+  --acb-sky:  #00aeef;
+  --loan:  #2563eb;
+  --card:  #db2777;
+  --dep:   #059669;
+  --cancel:#d97706;
+  --bg:    #f0f3f8;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text1: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,48,135,.08), 0 4px 16px rgba(0,48,135,.06);
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:'Be Vietnam Pro',sans-serif;
+  background:var(--bg);
+  color:var(--text1);
+  width:1600px;
+  min-height:900px;
+}
+
+/* ── HEADER ── */
+.header {
+  width:1600px;
+  height:58px;
+  background:linear-gradient(90deg,var(--acb-navy) 0%,var(--acb-blue) 60%,#0070cc 100%);
+  display:flex;
+  align-items:center;
+  padding:0 24px;
+  gap:20px;
+  box-shadow:0 2px 12px rgba(0,48,135,.3);
+}
+.logo-box {
+  width:38px;
+  height:38px;
+  background:#fff;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.logo-text {
+  font-size:13px;
+  font-weight:800;
+  color:var(--acb-navy);
+  letter-spacing:-.5px;
+}
+.logo-dot {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--acb-sky);
+  display:inline-block;
+  margin-left:1px;
+}
+.header-divider {
+  width:1px;
+  height:28px;
+  background:rgba(255,255,255,.2);
+}
+.header-title {
+  font-size:15px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:.2px;
+}
+.header-sub {
+  font-size:11px;
+  color:rgba(255,255,255,.55);
+  margin-left:6px;
+}
+.header-right {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.header-badge {
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  color:#fff;
+  font-size:10px;
+  font-weight:600;
+  padding:4px 12px;
+  border-radius:20px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+}
+.header-date {
+  font-size:11px;
+  color:rgba(255,255,255,.5);
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ── TABS ── */
+.tabs {
+  width:1600px;
+  height:44px;
+  background:var(--acb-navy);
+  display:flex;
+  align-items:flex-end;
+  padding:0 24px;
+  gap:2px;
+}
+.tab-btn {
+  padding:8px 22px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  background:transparent;
+  color:rgba(255,255,255,.55);
+  border-radius:8px 8px 0 0;
+  transition:.2s;
+  letter-spacing:.2px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.tab-btn:hover {
+  color:#fff;
+  background:rgba(255,255,255,.08);
+}
+.tab-btn.active {
+  background:#f0f3f8;
+  color:var(--acb-navy);
+  box-shadow:0 -2px 0 var(--acb-sky) inset;
+}
+.tab-num {
+  font-size:9px;
+  font-weight:700;
+  background:rgba(255,255,255,.15);
+  color:rgba(255,255,255,.7);
+  padding:1px 5px;
+  border-radius:10px;
+}
+.tab-btn.active .tab-num {
+  background:var(--acb-sky);
+  color:#fff;
+}
+
+/* ── CONTENT ── */
+.page {
+  width:1600px;
+  min-height:798px;
+  padding:16px;
+  background:var(--bg);
+}
+
+/* ── CARD ── */
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.card-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.card-title {
+  font-size:11px;
+  font-weight:700;
+  color:var(--text2);
+  text-transform:uppercase;
+  letter-spacing:.7px;
+}
+
+/* ── KPI ── */
+.kpi {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px 14px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+  border-top:3px solid var(--kpi-color, var(--acb-sky));
+}
+.kpi-label {
+  font-size:10px;
+  font-weight:600;
+  color:var(--text3);
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+.kpi-val {
+  font-size:28px;
+  font-weight:800;
+  color:var(--text1);
+  line-height:1.1;
+  margin:6px 0 4px;
+}
+.kpi-sub {
+  font-size:10px;
+  color:var(--text3);
+}
+
+/* ── HEATMAP ── */
+.hm-table {
+  width:100%;
+  border-collapse:separate;
+  border-spacing:2px;
+  font-size:10px;
+}
+.hm-table th {
+  padding:5px 8px;
+  font-weight:700;
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--text2);
+  text-align:center;
+}
+.hm-table th:first-child {
+  text-align:left;
+}
+.hm-table td {
+  padding:8px 10px;
+  text-align:center;
+  border-radius:6px;
+  font-weight:700;
+  font-size:11px;
+  transition:.15s;
+}
+.hm-table td:first-child {
+  text-align:left;
+  font-weight:500;
+  font-size:11px;
+  color:var(--text2);
+  background:transparent !important;
+  padding-left:4px;
+}
+.hm-table td:hover:not(:first-child) {
+  transform:scale(1.08);
+  z-index:2;
+  position:relative;
+}
+
+::-webkit-scrollbar {
+  width:5px;
+  height:5px;
+}
+::-webkit-scrollbar-track {
+  background:transparent;
+}
+::-webkit-scrollbar-thumb {
+  background:var(--border);
+  border-radius:3px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo-box"><span class="logo-text">ACB<span class="logo-dot"></span></span></div>
+    <div>
+      <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:.3px">Ngân hàng TMCP Á Châu</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.5)">Asia Commercial Bank</div>
+    </div>
+  </div>
+  <div class="header-divider"></div>
+  <div>
+    <div class="header-title">Lead Intelligence Dashboard</div>
+    <span class="header-sub">Tổng Quan 300 Khách Hàng</span>
+  </div>
+  <div class="header-right">
+    <span class="header-badge">Live 2025</span>
+    <span class="header-date">10/04/2026 · 08:30</span>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page">
+  
+  <!-- KPI ROW: 5 metrics -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;height:120px">
+    <div class="kpi" style="--kpi-color:#003087">
+      <div class="kpi-label">Tổng KH</div>
+      <div class="kpi-val" id="kpi-total" style="color:#003087">3,000</div>
+      <div class="kpi-sub">đã chấm điểm</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#2563eb">
+      <div class="kpi-label">LOAN</div>
+      <div class="kpi-val" id="kpi-loan" style="color:#2563eb">681</div>
+      <div class="kpi-sub" id="kpi-loan-pct">22.7% tổng</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#db2777">
+      <div class="kpi-label">CARD</div>
+      <div class="kpi-val" id="kpi-card" style="color:#db2777">747</div>
+      <div class="kpi-sub" id="kpi-card-pct">24.9% tổng</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#059669">
+      <div class="kpi-label">DEPOSIT</div>
+      <div class="kpi-val" id="kpi-dep" style="color:#059669">522</div>
+      <div class="kpi-sub" id="kpi-dep-pct">17.4% tổng</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#d97706">
+      <div class="kpi-label">CANCEL</div>
+      <div class="kpi-val" id="kpi-cancel" style="color:#d97706">1050</div>
+      <div class="kpi-sub" id="kpi-cancel-pct">35.0% tổng</div>
+    </div>
+  </div>
+
+  <!-- CHART GRID 2x2 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:300px">
+    
+    <!-- Top-left: Donut -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Phân bố sản phẩm</span>
+      </div>
+      <div style="position:relative;height:calc(100% - 40px)"><canvas id="donut1"></canvas></div>
+    </div>
+
+    <!-- Top-right: Heatmap -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Heatmap Nghề × Sản phẩm</span>
+      </div>
+      <div id="hmWrap" style="overflow-x:auto;height:calc(100% - 40px)"></div>
+    </div>
+
+  </div>
+
+  <!-- CHART GRID 2x2 - Bottom -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:300px;margin-top:16px">
+    
+    <!-- Bottom-left: CIC -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Cấu trúc CIC theo sản phẩm</span>
+      </div>
+      <div style="position:relative;height:calc(100% - 40px)"><canvas id="cicStack"></canvas></div>
+    </div>
+
+    <!-- Bottom-right: DTI -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">DTI trung bình theo sản phẩm</span>
+      </div>
+      <div style="position:relative;height:calc(100% - 40px)"><canvas id="dtiChart"></canvas></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="dashboard_data.js"></script>
+<script>
+// STATE
+let currentFilter = '300';
+const charts = {};
+
+// HEATMAP COLOR
+function hmColor(v, maxV) {
+  if(v===0) return {bg:'#f8fafc',fg:'#cbd5e1'};
+  const t = Math.min(v/maxV,1);
+  if(t<.2) return {bg:'#eff6ff',fg:'#1e40af'};
+  if(t<.4) return {bg:'#bfdbfe',fg:'#1e3a8a'};
+  if(t<.6) return {bg:'#60a5fa',fg:'#fff'};
+  if(t<.8) return {bg:'#2563eb',fg:'#fff'};
+  return {bg:'#1e3a8a',fg:'#fff'};
+}
+
+// UPDATE DASHBOARD
+function updateDashboard(D) {
+  const kpi = D.kpi;
+  const total = kpi.total;
+
+  // KPI values
+  document.getElementById('kpi-total').textContent = total.toLocaleString('vi-VN');
+  document.getElementById('kpi-loan').textContent = kpi.loan;
+  document.getElementById('kpi-card').textContent = kpi.card;
+  document.getElementById('kpi-dep').textContent = kpi.deposit;
+  document.getElementById('kpi-cancel').textContent = kpi.cancel;
+  document.getElementById('kpi-loan-pct').textContent = (kpi.loan/total*100).toFixed(1)+'% tổng';
+  document.getElementById('kpi-card-pct').textContent = (kpi.card/total*100).toFixed(1)+'% tổng';
+  document.getElementById('kpi-dep-pct').textContent = (kpi.deposit/total*100).toFixed(1)+'% tổng';
+  document.getElementById('kpi-cancel-pct').textContent = (kpi.cancel/total*100).toFixed(1)+'% tổng';
+
+  // DONUT
+  if(charts['donut1']) {
+    charts['donut1'].data.datasets[0].data = D.donut;
+    charts['donut1'].update('none');
+  }
+
+  // HEATMAP
+  const hmRows=['Công chức','NVVP','Kinh doanh','Lao động','Nghỉ hưu','Khác'];
+  const hmCols=['CANCEL','CARD','DEPOSIT','LOAN'];
+  const hmVals = hmRows.map(r=>hmCols.map(c=>D.heatmap[r]?D.heatmap[r][c]||0:0));
+  const maxV = Math.max(...hmVals.flat());
+  let hmHtml = '<table class="hm-table"><thead><tr><th>Nghề</th>';
+  hmCols.forEach(c=>{hmHtml+=`<th>${c}</th>`;});
+  hmHtml+='</tr></thead><tbody>';
+  hmRows.forEach((row,ri)=>{
+    hmHtml+=`<tr><td>${row}</td>`;
+    hmCols.forEach((_,ci)=>{
+      const v=hmVals[ri][ci];
+      const {bg,fg}=hmColor(v,maxV);
+      hmHtml+=`<td style="background:${bg};color:${fg}">${v}</td>`;
+    });
+    hmHtml+='</tr>';
+  });
+  hmHtml+='</tbody></table>';
+  document.getElementById('hmWrap').innerHTML=hmHtml;
+
+  // CIC
+  if(charts['cicStack']) {
+    charts['cicStack'].data.datasets[0].data = ['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n1);
+    charts['cicStack'].data.datasets[1].data = ['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n2);
+    charts['cicStack'].data.datasets[2].data = ['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n35);
+    charts['cicStack'].update('none');
+  }
+
+  // DTI
+  if(charts['dtiChart']) {
+    charts['dtiChart'].data.datasets[0].data = [D.dti.DEPOSIT, D.dti.CARD, D.dti.LOAN, D.dti.CANCEL];
+    charts['dtiChart'].update('none');
+  }
+}
+
+// INIT CHARTS
+const C = Chart;
+const D = DATA_300;
+
+charts['donut1'] = new C(document.getElementById('donut1'), {
+  type:'doughnut',
+  data:{
+    labels:['LOAN','CARD','DEPOSIT','CANCEL'],
+    datasets:[{
+      data:D.donut,
+      backgroundColor:['#2563eb','#db2777','#059669','#d97706'],
+      borderWidth:3,
+      borderColor:'#fff',
+      hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'70%',
+    plugins:{legend:{display:false}}
+  }
+});
+
+charts['cicStack'] = new C(document.getElementById('cicStack'), {
+  type:'bar',
+  data:{
+    labels:['LOAN','CARD','DEPOSIT','CANCEL'],
+    datasets:[
+      {label:'CIC 1',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n1),backgroundColor:'rgba(37,99,235,.8)',borderRadius:3},
+      {label:'CIC 2',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n2),backgroundColor:'rgba(37,99,235,.35)',borderRadius:3},
+      {label:'CIC 3-5',data:['LOAN','CARD','DEPOSIT','CANCEL'].map(k=>D.cic[k].n35),backgroundColor:'rgba(239,68,68,.75)',borderRadius:3},
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:8,padding:6}}},
+    scales:{
+      x:{stacked:true,ticks:{font:{size:10}}},
+      y:{stacked:true,max:100,ticks:{font:{size:9},callback:v=>v+'%'}}
+    }
+  }
+});
+
+charts['dtiChart'] = new C(document.getElementById('dtiChart'), {
+  type:'bar',
+  data:{
+    labels:['DEPOSIT','CARD','LOAN','CANCEL'],
+    datasets:[{
+      label:'DTI TB (%)',
+      data:[D.dti.DEPOSIT, D.dti.CARD, D.dti.LOAN, D.dti.CANCEL],
+      backgroundColor:['#059669','#db2777','#2563eb','#d97706'],
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:10}}},
+      y:{min:0,max:80,ticks:{font:{size:10},callback:v=>v+'%'}}
+    }
+  }
+});
+
+// Init heatmap
+updateDashboard(D);
+</script>
+</body>
+</html>
